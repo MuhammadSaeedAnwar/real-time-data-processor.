@@ -1,0 +1,21 @@
+name: C++ CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: g++ -std=c++17 -O2 -Wall -Wextra -pthread -o realtime realtime_data_processing.cpp
+      - name: Run for 3 seconds
+        run: ./realtime --seconds 3
+      - name: Check for data races (ThreadSanitizer)
+        run: |
+          g++ -std=c++17 -O1 -g -fsanitize=thread -pthread -o realtime_tsan realtime_data_processing.cpp
+          ./realtime_tsan --seconds 2
